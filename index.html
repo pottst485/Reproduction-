@@ -1,0 +1,931 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Révisons la reproduction</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: carnet de révision — fond menthe pointillé comme un cahier, cartes blanches douces, bleu (garçon) et rose (fille) */
+:root{
+  --bg:#EAF4EE; --surface:#FFFFFF; --ink:#1D3A33; --muted:#587169; --line:#CFE2D8;
+  --male:#237A9A; --male-soft:#DDF0F7; --fem:#C4506A; --fem-soft:#FCE4EA;
+  --mark:#FFE9A0; --green:#1B7A4F; --amber:#F2C35B; --red:#C0392B; --rc:#8A3FB0;
+  --fill:#2E9E6B; --fill-bg:#D9F3E4;
+  --font-body:'Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Nunito','Nunito Sans',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12201D; --surface:#1A2B27; --ink:#E6F2EC; --muted:#9DB8AE; --line:#2B423C;
+  --male:#7CC3E3; --male-soft:#1C3947; --fem:#F29BAA; --fem-soft:#402630;
+  --mark:#6F5E1B; --green:#62D6A2; --amber:#B8892A; --red:#FF8D7D; --rc:#D39BFF;
+  --fill:#5FD3A0; --fill-bg:#1F4A3A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12201D; --surface:#1A2B27; --ink:#E6F2EC; --muted:#9DB8AE; --line:#2B423C;
+  --male:#7CC3E3; --male-soft:#1C3947; --fem:#F29BAA; --fem-soft:#402630;
+  --mark:#6F5E1B; --green:#62D6A2; --amber:#B8892A; --red:#FF8D7D; --rc:#D39BFF;
+  --fill:#5FD3A0; --fill-bg:#1F4A3A; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.65 var(--font-body);background-image:radial-gradient(var(--line) 1.2px,transparent 1.2px);background-size:24px 24px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.wrap{max-width:980px;margin:0 auto}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.9rem,5.5vw,3rem);letter-spacing:-.02em}
+h2{font-size:1.5rem}
+h3{font-size:1.15rem}
+h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 6px;font-weight:700}
+p{margin:.5em 0}
+ul{margin:.4em 0;padding-left:1.2em}
+li{margin:.2em 0}
+
+header.top{padding:36px 0 20px;display:grid;gap:14px}
+header.top p{color:var(--muted);max-width:60ch;margin:0}
+.search{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search input{flex:1 1 220px;min-width:0;font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.search input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--male);outline-offset:2px}
+#count{color:var(--muted);font-size:.9rem}
+
+nav.chapters{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);
+  display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+nav.chapters a{flex:none;text-decoration:none;color:var(--ink);font-size:.86rem;font-weight:500;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);white-space:nowrap}
+nav.chapters a.m{border-color:var(--male)}
+nav.chapters a.f{border-color:var(--fem)}
+nav.chapters a:hover{background:var(--mark)}
+
+.legend-note{margin:20px 0 0;padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:.92rem;color:var(--muted)}
+.legend-note b{color:var(--ink)}
+
+.part{margin-top:52px}
+.part-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding-bottom:10px;border-bottom:3px solid var(--accent);margin-bottom:8px}
+.part-head h2{font-size:clamp(1.5rem,4vw,2.1rem);color:var(--accent)}
+.part-head span{color:var(--muted);font-size:.92rem}
+.part.pm{--accent:var(--male);--soft:var(--male-soft)}
+.part.pf{--accent:var(--fem);--soft:var(--fem-soft)}
+
+.topic{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 20px 22px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.topic>h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.topic>h3 small{font:500 .82rem var(--font-body);color:var(--muted)}
+.ask{font-size:.92rem;color:var(--muted);border-left:2px solid var(--line);padding-left:12px;margin:0}
+.ask b{color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.box{background:var(--soft);border-radius:10px;padding:12px 14px;min-width:0}
+.box.plain{background:transparent;border:1px solid var(--line)}
+.box p:first-of-type{margin-top:0}
+
+.remark{background:var(--mark);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:.94rem}
+.remark::before{content:"Remarque du tableau · ";font-weight:700;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em}
+:root[data-theme="dark"] .remark{color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .remark{color:#fff}}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+th:last-child,td:last-child{border-right:0}
+tr:last-child td{border-bottom:0}
+thead th{background:var(--soft);font-family:var(--font-head);font-size:.82rem;text-transform:uppercase;letter-spacing:.05em}
+tbody th{background:var(--soft);font-weight:600;white-space:nowrap}
+.tbl.wide table{min-width:640px}
+.tbl.xwide table{min-width:820px}
+.hl{background:var(--mark);padding:0 3px;border-radius:3px}
+.blank{color:var(--muted);letter-spacing:.1em}
+.u{border-bottom:1px dotted var(--muted);cursor:help}
+.u::after{content:"?";font-size:.7em;vertical-align:super;color:var(--muted);margin-left:1px}
+.ar{font-family:'Noto Naskh Arabic','Segoe UI',Tahoma,serif;direction:rtl;unicode-bidi:isolate}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--accent);margin-right:4px;white-space:nowrap}
+
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;list-style:none;padding:0;margin:0}
+.flow li{flex:1 1 150px;min-width:0;background:var(--soft);border-radius:10px;padding:10px 12px;margin:0;position:relative}
+.flow li b{display:block;font-family:var(--font-head)}
+.flow li small{display:block;color:var(--muted)}
+.flow li.sel{outline:2px solid var(--accent)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2rem 1fr;gap:8px;margin:0}
+.steps li::before{content:counter(s);font-family:var(--font-head);font-weight:700;color:var(--accent);background:var(--soft);border-radius:8px;text-align:center;height:2rem;line-height:2rem}
+
+.bar{display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--line);min-width:0}
+.bar>div{padding:10px 12px;min-width:0;font-size:.9rem}
+.bar b{display:block;font-family:var(--font-head)}
+
+.fig{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:8px}
+.fig svg{display:block;width:100%;min-width:680px;height:auto}
+.fig.narrow svg{min-width:520px}
+figcaption{font-size:.86rem;color:var(--muted);padding:6px 4px 0}
+figure{margin:0}
+svg text{font-family:var(--font-body);fill:var(--ink)}
+svg .bx{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+svg .bx.tb{fill:var(--male-soft);stroke:var(--male)}
+svg .hm{fill:var(--surface);stroke:var(--green);stroke-width:1.6;stroke-dasharray:6 3}
+svg .abp{fill:var(--amber);stroke:var(--green);stroke-width:1.6;stroke-dasharray:6 3}
+svg .cx{fill:var(--surface);stroke:var(--red);stroke-width:1.6;stroke-dasharray:6 3}
+svg .ln{fill:none;stroke:var(--ink);stroke-width:1.6}
+svg .rc{fill:none;stroke:var(--rc);stroke-width:1.6}
+svg .t{font-size:14px;font-weight:600;text-anchor:middle}
+svg .ts{font-size:12px;font-weight:600;text-anchor:middle}
+svg .tl{font-size:13px}
+svg .rct{font-size:13px;font-weight:700;fill:var(--rc);text-anchor:middle}
+svg .ahp{fill:var(--ink)}
+svg .ahr{fill:var(--rc)}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .axis{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg[data-view="exo"] .n,svg[data-view="endo"] .e{opacity:.12}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:500 .88rem var(--font-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--male);border-color:var(--male);color:#fff}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0E1322}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#0E1322}}
+
+.chain{display:grid;gap:4px;list-style:none;padding:0;margin:0}
+.chain li{margin:0;padding:6px 12px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.chain li+li::before{content:"↓";display:block;color:var(--muted);margin:-4px 0 0 -2px}
+.chain li.head{background:var(--soft);font-weight:600;border-color:transparent}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+summary{cursor:pointer;font-weight:600}
+footer{margin-top:48px;color:var(--muted);font-size:.88rem}
+mark{background:var(--mark);color:inherit;border-radius:3px}
+@media (max-width:520px){.topic{padding:16px 14px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.ph{display:block}
+#lb{position:fixed;inset:0;z-index:50;background:rgba(8,12,24,.92);overflow:auto;display:none;padding:56px max(8px,env(safe-area-inset-right,0px)) 24px max(8px,env(safe-area-inset-left,0px))}
+#lb.on{display:block}
+#lb img{display:block;margin:0 auto;max-width:100%;height:auto;cursor:zoom-in;border-radius:6px;background:#fff}
+#lb.zoom img{max-width:none;width:min(220%,2200px);cursor:zoom-out}
+#lb .bar2{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;background:rgba(8,12,24,.85);color:#fff;font-size:.9rem;z-index:2}
+#lb button{font:600 .9rem var(--font-body);border:0;border-radius:8px;padding:8px 14px;background:#fff;color:#16213A;cursor:pointer}
+
+.shot{margin:0;display:grid;gap:4px;min-width:0}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:zoom-in}
+.shot figcaption{font-size:.82rem;color:var(--muted);padding:0 2px}
+.shotrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start}
+
+h1,h2,h3{font-weight:800}
+h1{color:var(--ink)}
+.topic{border-radius:20px;box-shadow:0 6px 18px -10px rgba(30,70,58,.35);border-color:var(--line)}
+.part .topic>h3{color:var(--accent)}
+.box{border-radius:14px}
+.remark{border-radius:14px}
+.tbl,.fig,.shot img{border-radius:14px}
+nav.chapters a{border-width:2px;font-weight:700}
+.fill{background:var(--fill-bg);border-bottom:2px solid var(--fill);border-radius:4px;padding:0 4px;font-weight:700}
+body.test .fill:not(.show){color:transparent;text-shadow:none;cursor:pointer;user-select:none;position:relative}
+body.test .fill:not(.show)::after{content:"touchez pour voir";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--fill);font-size:.7em;font-weight:700;white-space:nowrap;overflow:hidden}
+.add{background:var(--fill-bg);border-radius:14px;padding:12px 14px}
+.add::before{content:"Ajouté · ";font-weight:800;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--fill)}
+.add p:first-of-type{display:inline}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools button{font:700 .9rem var(--font-body);padding:9px 14px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tools button[aria-pressed="true"]{background:var(--fill);border-color:var(--fill);color:#fff}
+:root[data-theme="dark"] .tools button[aria-pressed="true"]{color:#0E1B18}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tools button[aria-pressed="true"]{color:#0E1B18}}
+.prog{display:grid;gap:4px;font-size:.9rem;color:var(--muted);max-width:420px}
+.prog progress{width:100%;height:12px;accent-color:var(--fill)}
+.done{margin-left:auto;display:inline-flex;gap:6px;align-items:center;font:700 .82rem var(--font-body);color:var(--muted);cursor:pointer}
+.done input{width:18px;height:18px;accent-color:var(--fill)}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <h1>Révisons la reproduction</h1>
+  <p>Toutes les fiches et les photos du tableau, remises au propre : reproduction masculine, puis reproduction féminine. Rien n'a été ajouté de l'extérieur.</p>
+  <div class="search">
+    <input id="q" type="search" placeholder="Chercher un mot (ABP, inhibine, glaire, corps jaune…)" aria-label="Chercher dans les fiches" autocomplete="off">
+    <span id="count" aria-live="polite"></span>
+  </div>
+  <div class="tools">
+    <button type="button" id="testbtn" aria-pressed="false">Mode test</button>
+    <button type="button" id="fsm" aria-label="Réduire le texte">A−</button>
+    <button type="button" id="fsp" aria-label="Agrandir le texte">A+</button>
+  </div>
+  <div class="prog"><span id="progtxt">0 chapitre révisé</span><progress id="prog" value="0" max="1"></progress></div>
+  <div class="legend-note"><b>Comment lire cette page.</b> Vos notes sont en texte normal. Ce qui est <span class="fill">sur fond vert</span> a été ajouté pour remplir les trous de la fiche, et les encadrés « Ajouté » complètent le cours. Les encadrés jaunes sont les remarques du tableau. Un mot avec <span class="u">?</span> est une lecture incertaine de l'écriture. Le bouton <b>Mode test</b> cache les réponses ajoutées : touchez-les pour les voir.</div>
+</header>
+
+<nav class="chapters" aria-label="Chapitres">
+  <a class="m" href="#appareil">Appareil génital</a>
+  <a class="m" href="#testicule">Testicule</a>
+  <a class="m" href="#spermatogenese">Spermatogenèse</a>
+  <a class="m" href="#spz">Spermatozoïde</a>
+  <a class="m" href="#cryptorchide">Pubère, impubère, cryptorchide</a>
+  <a class="m" href="#endocrine">Fonction endocrine</a>
+  <a class="m" href="#regulation">Régulation</a>
+  <a class="f" href="#folliculogenese">Folliculogenèse</a>
+  <a class="f" href="#ovogenese">Ovogenèse</a>
+  <a class="f" href="#cycle">Cycle sexuel</a>
+  <a class="f" href="#hormones-f">Hormones ovariennes</a>
+  <a class="f" href="#cycles-assoc">Autres cycles</a>
+  <a class="f" href="#endometre">Endomètre</a>
+  <a class="f" href="#calendrier">Calendrier des follicules</a>
+  <a href="#glossaire">Abréviations</a>
+</nav>
+
+<main>
+<!-- ================= PARTIE MASCULINE ================= -->
+<section class="part pm" id="masculin">
+<div class="part-head"><h2>Reproduction masculine</h2><span>Fiche « Révisons la reproduction masculine » 2026-2027</span></div>
+
+<article class="topic" id="appareil">
+  <h3>❶ L'appareil génital <small>gonades = glandes génitales</small></h3><figure class="shot"><a class="ph" href="img/fiche_appareil.jpg" data-cap="Fiche : l’appareil génital"><img src="img/fiche_appareil.jpg" alt="Fiche : l’appareil génital" loading="lazy" decoding="async"></a><figcaption>Fiche : l’appareil génital</figcaption></figure>
+  <p><b>Appareil génital = appareil reproducteur = Testicules + Tractus génital.</b></p>
+  <div class="grid2">
+    <div class="box">
+      <h4>Glandes génitales : les testicules</h4>
+      <ul>
+        <li><b>Production de spz</b> : <span class="tag">fonction exocrine</span> (canaux)</li>
+        <li><b>Sécrétion d'hormones masculinisantes</b> : <span class="tag">fonction endocrine</span> (sang)</li>
+      </ul>
+      <p>Annotation : le testicule est une <b>glande mixte</b>.</p>
+    </div>
+    <div class="box">
+      <h4>Tractus génital</h4>
+      <p><b>Conduits génitaux</b></p>
+      <ul><li>2 épididymes</li><li>2 canaux déférents</li><li>1 urètre</li></ul>
+      <p><b>Glandes annexes</b></p>
+      <ul><li>2 vésicules séminales</li><li>1 prostate</li><li>2 glandes de Cowper</li></ul>
+      <p><b>Organe de copulation</b> : la verge = le pénis</p>
+    </div>
+  </div>
+
+</article>
+
+<article class="topic" id="testicule">
+  <h3>❷ Structure du testicule <small>Doc 1 et Doc 2</small></h3><figure class="shot"><a class="ph" href="img/fiche_docs.jpg" data-cap="Fiche : doc 1 et doc 2"><img src="img/fiche_docs.jpg" alt="Fiche : doc 1 et doc 2" loading="lazy" decoding="async"></a><figcaption>Fiche : doc 1 et doc 2</figcaption></figure>
+  <p class="ask"><b>Consigne :</b> le document présente la structure d'un testicule de mammifère et une observation, au faible grossissement du microscope, d'une coupe transversale de testicule d'un humain. Le doc 2 est un détail d'une portion de la coupe précédente. Faites correspondre des légendes aux éléments fléchés.</p>
+  <div class="tbl wide"><table>
+    <thead><tr><th>N°</th><th>Légende</th><th>N°</th><th>Légende</th></tr></thead>
+    <tbody>
+      <tr><th>1</th><td>canal déférent</td><th>10</th><td>cellule de Leydig (cellule interstitielle)</td></tr>
+      <tr><th>2</th><td>canal de l'épididyme</td><th>11</th><td>spermatogonie</td></tr>
+      <tr><th>3</th><td>tubes séminifères</td><th>12</th><td>membrane basale</td></tr>
+      <tr><th>4</th><td>lobules testiculaires</td><th>13</th><td>cellule de Sertoli</td></tr>
+      <tr><th>5</th><td>lumière</td><th>14</th><td>spermatocyte I</td></tr>
+      <tr><th>6</th><td>paroi</td><th>15</th><td>spermatide</td></tr>
+      <tr><th>7</th><td>tube séminifère (5 + 6)</td><th>16</th><td>spermatocyte II</td></tr>
+      <tr><th>8</th><td>tissu interstitiel</td><th>17</th><td>spermatide évoluée</td></tr>
+      <tr><th>9</th><td><span class="u" title="écriture peu lisible">spermatozoïde</span></td><th></th><td></td></tr>
+    </tbody></table></div>
+  <figure class="shot"><a class="ph" href="img/fiche_legendes.jpg" data-cap="Fiche : légendes 1 à 17"><img src="img/fiche_legendes.jpg" alt="Fiche : légendes 1 à 17" loading="lazy" decoding="async"></a><figcaption>Fiche : légendes 1 à 17</figcaption></figure><div class="remark">Doc 1 : « membrane basale = enveloppe conjonctive ». Une ligne pointillée A–B marque la coupe transversale.</div>
+
+</article>
+
+<article class="topic" id="spermatogenese">
+  <h3>❸ La spermatogenèse</h3>
+  <p class="ask"><b>Consigne :</b> le document schématise un phénomène qui se déroule au niveau de la paroi du tube séminifère. Nommez et définissez ce phénomène. Légendez les éléments numérotés de 1 à 5 et de I à IV.</p>
+
+  <div class="shotrow"><figure class="shot"><a class="ph" href="img/tb_mindmap.jpg" data-cap="Tableau : la spermatogenèse est un processus"><img src="img/tb_mindmap.jpg" alt="Tableau : la spermatogenèse est un processus" loading="lazy" decoding="async"></a><figcaption>Tableau : la spermatogenèse est un processus</figcaption></figure></div><h4>La spermatogenèse est un processus</h4>
+  <div class="tbl"><table>
+    <tbody>
+      <tr><th>Objectif <span class="ar">الهدف</span></th><td>la production des spz</td></tr>
+      <tr><th>Lieu <span class="ar">المكان</span></th><td>les tubes séminifères testiculaires (TS testiculaires)</td></tr>
+      <tr><th>Temps <span class="ar">الزمان</span></th><td>de la puberté à la vieillesse (fin de la vie, mort)</td></tr>
+      <tr><th>Phases <span class="ar">المراحل</span></th><td>4 phases</td></tr>
+      <tr><th>Durée <span class="ar">المدة</span></th><td>74 j</td></tr>
+    </tbody></table></div>
+
+  <figure class="shot"><a class="ph" href="img/fiche_phenomene.jpg" data-cap="Fiche : le phénomène, schéma légendé"><img src="img/fiche_phenomene.jpg" alt="Fiche : le phénomène, schéma légendé" loading="lazy" decoding="async"></a><figcaption>Fiche : le phénomène, schéma légendé</figcaption></figure><div class="add"><b>Définition.</b> La spermatogenèse est l'ensemble des transformations qui font passer les spermatogonies (2n chromosomes) aux spermatozoïdes (n chromosomes), dans la paroi des tubes séminifères, de la puberté jusqu'à la fin de la vie. Elle comprend 4 phases : multiplication, accroissement, maturation (méiose) et différenciation (spermiogenèse). Elle dure 74 jours.</div>
+  <h4>Les 4 phases (I à IV) et les cellules (1 à 5)</h4>
+  <ol class="flow">
+    <li><b>I · Multiplication</b><small>I + M (interphase + mitose)</small><br>1 : spermatogonie engagée<br><span class="tag">2n chrs</span></li>
+    <li><b>II · Accroissement</b><small>interphase de méiose</small><br>2 : spermatocyte I<br><span class="tag">2n chrs dupliqués</span></li>
+    <li><b>III · Maturation</b><small>méiose</small><br>Méiose I (DR) → 3 : spermatocyte II <span class="tag">n chrs dupliqués</span><br>Méiose II (DE) → 4 : spermatide <span class="tag">n chrs simples</span></li>
+    <li><b>IV · Spermiogenèse</b><small>différenciation</small><br>5 : spz<br><span class="tag">n chrs simples</span></li>
+  </ol>
+  <div class="grid2">
+    <div class="box"><h4>Phase de multiplication</h4>
+      <ul>
+        <li><b>La première mitose</b> permet de <b>préserver le stock de spermatogonies</b>.</li>
+        <li><b>Les autres mitoses</b> permettent d'<b>amplifier le nombre de spermatogonies engagées</b>.</li>
+      </ul>
+    </div>
+    <div class="box"><h4>Notation du schéma</h4>
+      <ul>
+        <li>2ms : 2n chrs simples · 2md : 2n chrs dupliqués</li>
+        <li>md : n chrs dupliqués · ms : n chrs simples</li>
+        <li>DR : début de la maturation (méiose I) · DE : méiose II</li>
+        <li>« 1ère mitose » : la spermatogonie reste 2ms (stock)</li>
+      </ul>
+    </div>
+  </div>
+  <figure class="shot"><a class="ph" href="img/tb_sperma.jpg" data-cap="Tableau : schéma de la spermatogenèse"><img src="img/tb_sperma.jpg" alt="Tableau : schéma de la spermatogenèse" loading="lazy" decoding="async"></a><figcaption>Tableau : schéma de la spermatogenèse</figcaption></figure><div class="remark">Schéma du tableau (tube séminifère) : on voit 1ère, 2ème et 3ème mitose, la cellule de Sertoli le long de la paroi, puis spermatocyte I (« 2nd »), spermatocytes II, spermatides et spz. « I + M » est répété 4 fois sous la phase de multiplication (« gonie »), suivie de l'interphase de méiose (« gonie », phase d'accroissement), de la méiose (phase de maturation) et de la spermiogenèse = différenciation. Annotations LH et FSH en haut du schéma.</div>
+
+  <h4>Cellules germinales, sexuelles et somatiques</h4><figure class="shot"><a class="ph" href="img/fiche_cellules.jpg" data-cap="Fiche : cellules germinales, sexuelles et somatiques"><img src="img/fiche_cellules.jpg" alt="Fiche : cellules germinales, sexuelles et somatiques" loading="lazy" decoding="async"></a><figcaption>Fiche : cellules germinales, sexuelles et somatiques</figcaption></figure>
+  <div class="grid2">
+    <div class="box"><h4>Cellules germinales</h4>
+      <ul>
+        <li>spermatogonie : 2ms (2n chrs simples)</li>
+        <li>spermatocyte I : 2md (2n chrs dupliqués)</li>
+        <li>spermatocyte II : md (n chrs dupliqués)</li>
+        <li>spermatide : ms (n chrs simples)</li>
+      </ul>
+    </div>
+    <div class="box"><h4>Cellule sexuelle</h4>
+      <ul><li>spz : ms (n chrs simples)</li></ul>
+    </div>
+    <div class="box"><h4>Cellules somatiques</h4>
+      <p><b>Cellule de Leydig</b> : sécrétion de la testostérone.</p>
+      <p><b>Cellule de Sertoli</b> :</p>
+      <ul>
+        <li>nutrition des spz</li>
+        <li>soutien des cellules germinales</li>
+        <li>intervient dans la spermatogenèse grâce à ses sécrétions</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4>Tableau récapitulatif de la fiche</h4><figure class="shot"><a class="ph" href="img/fiche_phases.jpg" data-cap="Fiche : les phases et les chromosomes"><img src="img/fiche_phases.jpg" alt="Fiche : les phases et les chromosomes" loading="lazy" decoding="async"></a><figcaption>Fiche : les phases et les chromosomes</figcaption></figure>
+  <div class="tbl wide"><table>
+    <thead><tr><th>Phase</th><th>Multiplication</th><th>Accroissement</th><th>Maturation (DR)</th><th>Maturation (DE)</th><th>Différenciation (spermiogenèse)</th></tr></thead>
+    <tbody>
+      <tr><th>Cellule obtenue</th><td>Spermatogonie</td><td>Spermatocyte I</td><td>Spermatocyte II</td><td>Spermatide</td><td>Spermatozoïde</td></tr>
+      <tr><th>Chromosomes</th><td>2n chrs</td><td>2n chrs dupliqués</td><td>n chrs dupliqués</td><td>n chrs simples</td><td>n chrs simples</td></tr>
+    </tbody></table></div>
+
+</article>
+
+<article class="topic" id="spz">
+  <h3>❹ Le spermatozoïde <small>légende et lien fonction / caractéristiques</small></h3><figure class="shot"><a class="ph" href="img/fiche_spz.jpg" data-cap="Fiche : le spermatozoïde"><img src="img/fiche_spz.jpg" alt="Fiche : le spermatozoïde" loading="lazy" decoding="async"></a><figcaption>Fiche : le spermatozoïde</figcaption></figure>
+  <div class="grid2">
+    <div class="box"><h4>Légende du schéma</h4>
+      <ol style="margin:0;padding-left:1.3em">
+        <li>tête</li><li>pièce intermédiaire</li><li>queue</li><li>membrane cytoplasmique</li><li>acrosome</li>
+        <li>noyau</li><li>centrioles proximales</li><li>mitochondries</li><li>gaine du flagelle</li><li>flagelle</li>
+      </ol>
+      <p>Les éléments 1, 2 et 3 désignent les trois grandes parties : tête, pièce intermédiaire, queue.</p>
+    </div>
+    <div class="box"><h4>Fonction</h4>
+      <p>Transférer le matériel nucléaire vers le gamète féminin.</p>
+      <h4 style="margin-top:12px">Particularités cytologiques</h4>
+      <ul>
+        <li><b>Acrosome</b> : contient des enzymes permettant de perforer l'enveloppe du gamète féminin.</li>
+        <li><b>Présence d'une queue, masse faible, forme allongée</b> : permettent le déplacement dans les voies génitales de la femme.</li>
+        <li><b>Les mitochondries</b> fournissent l'énergie nécessaire au déplacement.</li>
+      </ul>
+      <h4 style="margin-top:12px">Particularités chromosomiques</h4>
+      <p>n = 22 autosomes + X ou Y. Porte les informations génétiques paternelles.</p>
+    </div>
+  </div>
+
+</article>
+
+<article class="topic" id="cryptorchide">
+  <h3>❺ Testicule d'un individu pubère normal, impubère et cryptorchide</h3>
+  <p class="ask"><b>Consigne :</b> les documents 1 et 2 représentent respectivement la structure microscopique du testicule d'un individu pubère normal et celui d'un individu cryptorchide.</p>
+  <figure class="shot"><a class="ph" href="img/fiche_crypto.jpg" data-cap="Fiche : pubère normal et cryptorchide"><img src="img/fiche_crypto.jpg" alt="Fiche : pubère normal et cryptorchide" loading="lazy" decoding="async"></a><figcaption>Fiche : pubère normal et cryptorchide</figcaption></figure><div class="add"><b>Explication.</b> Dans l'abdomen la température est plus élevée que dans les bourses : les tubes séminifères s'atrophient, la spermatogenèse ne se fait pas, l'individu est stérile. Les cellules de Leydig (tissu interstitiel) restent normales : elles sécrètent la testostérone, donc les caractères sexuels se développent. Chez l'impubère, les deux structures ne sont pas encore développées.</div>
+  <div class="remark">⚠ « Les 2 structures testiculaires » : TS (tubes séminifères) et Ti (tissu interstitiel).</div>
+  <div class="tbl wide"><table>
+    <thead><tr><th></th><th>Individu pubère normal</th><th>Individu cryptorchide</th><th>Individu impubère</th></tr></thead>
+    <tbody>
+      <tr><th>Position des testicules</th><td></td><td>Les testicules sont <b>intra-abdominaux</b> (non logés dans les bourses)</td><td></td></tr>
+      <tr><th>Du point de vue des structures</th><td>TS développés<br>Ti développé</td><td>TS atrophiés<br>Ti développé</td><td>TS non développé<br>Ti non développé</td></tr>
+      <tr><th>Du point de vue de l'état physiologique</th><td>fertile<br>caractères sexuels développés (SP / CSS)<br>annotation : tractus génital</td><td>stérile<br>CS développés</td><td></td></tr>
+    </tbody></table></div>
+  <div class="shotrow"><figure class="shot"><a class="ph" href="img/tb_crypto_a.jpg" data-cap="Tableau : testicule pubère"><img src="img/tb_crypto_a.jpg" alt="Tableau : testicule pubère" loading="lazy" decoding="async"></a><figcaption>Tableau : testicule pubère</figcaption></figure><figure class="shot"><a class="ph" href="img/tb_crypto_b.jpg" data-cap="Tableau : impubère et cryptorchide"><img src="img/tb_crypto_b.jpg" alt="Tableau : impubère et cryptorchide" loading="lazy" decoding="async"></a><figcaption>Tableau : impubère et cryptorchide</figcaption></figure></div><div class="grid2">
+    <div class="box"><h4>Schéma au tableau : pubère</h4>
+      <ul>
+        <li>Coupe du testicule : tissu interstitiel, lobule, tubes séminifères.</li>
+        <li>LH (entourée) agit sur les cellules de Leydig ; FSH agit sur le tube.</li>
+        <li>Cellule de Leydig → testostérone.</li>
+        <li>Pubère : TS développé, Ti développé.</li>
+      </ul>
+    </div>
+    <div class="box"><h4>Schéma au tableau : cryptorchide</h4>
+      <ul>
+        <li>Individu → physiologiquement : stérile, CS développés.</li>
+        <li>Du point de vue des structures : TS atrophiés, Ti développé.</li>
+        <li>Le schéma barre (✗) le tractus génital. Au bas : « glandes annexes ⇓ la… » <span class="fill">les glandes annexes sécrètent le liquide séminal ; liquide séminal + spz = sperme</span>.</li>
+      </ul>
+    </div>
+  </div>
+
+</article>
+
+<article class="topic" id="endocrine">
+  <h3>❻ ❼ Fonction endocrine du testicule</h3>
+  <p class="ask"><b>❻ Consigne :</b> proposez un protocole expérimental permettant de mettre en évidence la fonction endocrine du testicule.</p>
+  <figure class="shot"><a class="ph" href="img/fiche_protocole.jpg" data-cap="Fiche : protocole expérimental"><img src="img/fiche_protocole.jpg" alt="Fiche : protocole expérimental" loading="lazy" decoding="async"></a><figcaption>Fiche : protocole expérimental</figcaption></figure><div class="tbl wide"><table>
+    <thead><tr><th>Expérience(s)</th><th>Résultat(s)</th></tr></thead>
+    <tbody>
+      <tr><td>① Castration bilatérale chez un rat mâle pubère</td><td>Régression des CS</td></tr>
+      <tr><td>② Injection des extraits testiculaires provenant d'un individu pubère à un castré, <b>ou</b> greffe de testicule</td><td>Le testicule agit par voie sanguine.<br>Le testicule agit à distance (par voie sanguine).</td></tr>
+    </tbody></table></div>
+  <figure class="shot"><a class="ph" href="img/tb_protocole.jpg" data-cap="Tableau : protocole expérimental"><img src="img/tb_protocole.jpg" alt="Tableau : protocole expérimental" loading="lazy" decoding="async"></a><figcaption>Tableau : protocole expérimental</figcaption></figure><div class="add"><b>Interprétation.</b> ① Après la castration, les caractères sexuels régressent : le testicule est responsable de leur maintien. ② Avec l'injection d'extraits ou la greffe, les caractères sexuels réapparaissent ou se maintiennent alors que le testicule n'est pas à sa place : il agit à distance, par une substance transportée par le sang, donc une hormone. Le testicule a bien une fonction endocrine.</div>
+  <div class="remark">Au tableau, « Protocole expérimental » se divise en Expérience(s) et résultat(s). ① injection des extraits ⇒ agit par voie sanguine. ② greffe de testicule ⇒ agit à distance. Une flèche courbe relie chaque expérience au résultat, avec « (?) » écrit sous « greffe ». Un mot écrit au-dessus d'« agit par voie sanguine » n'est pas lisible.</div>
+
+  <p class="ask"><b>❼ Les effets physiologiques de la testostérone</b></p><figure class="shot"><a class="ph" href="img/fiche_effets.jpg" data-cap="Fiche : effets physiologiques de la testostérone"><img src="img/fiche_effets.jpg" alt="Fiche : effets physiologiques de la testostérone" loading="lazy" decoding="async"></a><figcaption>Fiche : effets physiologiques de la testostérone</figcaption></figure>
+  <div class="grid2">
+    <div class="box"><h4>Avant la naissance</h4><p>Différenciation du <b>tractus génital mâle (CSP)</b>.</p></div>
+    <div class="box"><h4>À la puberté</h4>
+      <ul><li><b>Apparition</b> des CSII</li><li><b>Développement</b> du tractus génital</li><li>Démarrage de la spermatogenèse</li></ul></div>
+    <div class="box"><h4>À l'âge adulte</h4>
+      <ul><li>Maintien des CSI et CSII</li><li>Déroulement normal de la spermatogenèse</li></ul></div>
+  </div>
+  <p>NB : la testostérone est de nature <b>lipidique</b> (stéroïde).</p>
+
+</article>
+
+<article class="topic" id="regulation">
+  <h3>❽ Régulation <small>contrôle et rétrocontrôle</small></h3>
+
+  <h4>Le complexe hypothalamo-hypophysaire (CHH)</h4><figure class="shot"><a class="ph" href="img/tb_chh.jpg" data-cap="Tableau : le complexe hypothalamo-hypophysaire"><img src="img/tb_chh.jpg" alt="Tableau : le complexe hypothalamo-hypophysaire" loading="lazy" decoding="async"></a><figcaption>Tableau : le complexe hypothalamo-hypophysaire</figcaption></figure>
+  <div class="grid2">
+    <div class="box">
+      <ul>
+        <li><b>Hypothalamus</b> : neurones hypothalamiques <span class="ar">خلية</span> ; noyau hypothalamique gris = <b>arqué</b> <span class="ar">النواة</span></li>
+        <li><b>Tige pituitaire</b> entre l'hypothalamus et l'hypophyse</li>
+        <li><b>Hypophyse</b> = hypophyse antérieure + hypophyse postérieure</li>
+      </ul>
+    </div>
+    <div class="box">
+      <p>Schéma de la fiche : noyau gris, neurones hypothalamiques, hypothalamus, sang entrant, système porte hypophysaire, cellules hypophysaires, hypophyse antérieure, tige pituitaire, hypophyse postérieure, hypophyse, sang sortant.</p>
+    </div>
+  </div>
+
+  <h4>Contrôle et rétrocontrôle</h4><figure class="shot"><a class="ph" href="img/fiche_regulation.jpg" data-cap="Fiche : contrôle et rétrocontrôle"><img src="img/fiche_regulation.jpg" alt="Fiche : contrôle et rétrocontrôle" loading="lazy" decoding="async"></a><figcaption>Fiche : contrôle et rétrocontrôle</figcaption></figure>
+  <div class="grid2">
+    <div class="box"><h4>Contrôle</h4>
+      <p>Les fonctions testiculaires sont directement commandées par <span class="fill">l'hypophyse</span> par l'intermédiaire de deux hormones : la <b>LH</b> et la <b>FSH</b>, formant les <b>gonadostimulines</b> (= gonadotrophines).</p>
+      <p>L'<b>hypothalamus</b> commande l'activité hypophysaire par l'intermédiaire d'une neurohormone : la <b>GnRH</b> (= gonadolibérine).</p>
+      
+    </div>
+    <div class="box"><h4>Rétrocontrôle (feed-back, rétroaction)</h4>
+      <p>Assuré par <b>la testostérone</b> et <b>l'inhibine</b>.</p>
+      <ul>
+        <li>La <b>testostérone</b> freine la sécrétion de GnRH et de LH.</li>
+        <li>L'<b>inhibine</b> freine la sécrétion de FSH.</li>
+      </ul>
+      <p>NB (tableau) : RC = rétrocontrôle ; RC- = rétrocontrôle négatif.</p>
+    </div>
+  </div>
+
+  <h4>Cellule sécrétrice, cellule cible, effets</h4><figure class="shot"><a class="ph" href="img/fiche_hormtable.jpg" data-cap="Fiche : cellule sécrétrice, cellule cible, effets"><img src="img/fiche_hormtable.jpg" alt="Fiche : cellule sécrétrice, cellule cible, effets" loading="lazy" decoding="async"></a><figcaption>Fiche : cellule sécrétrice, cellule cible, effets</figcaption></figure>
+  <div class="tbl xwide"><table>
+    <thead><tr><th>Hormone</th><th>Nature</th><th>Cellule sécrétrice</th><th>Cellule cible</th><th>Effet(s)</th></tr></thead>
+    <tbody>
+      <tr><th>Testostérone</th><td>lipidique</td><td>Cellule de Leydig</td><td>Neurones hypothalamiques et cellules à LH<br>Cellules germinales<br>Cellules exprimant les CS</td><td><span class="fill">RC- sur la sécrétion de GnRH et de LH</span><br>Active la spermatogenèse<br>Développe et maintient les CS</td></tr>
+      <tr><th>GnRH</th><td>protidique</td><td>neurone hypothalamique</td><td>Cellules de l'antéhypophyse</td><td>Stimule la sécrétion des <span class="fill">gonadostimulines (LH et FSH)</span></td></tr>
+      <tr><th>LH</th><td>protidique</td><td>Cellule à LH</td><td>Cellule de Leydig</td><td>Stimule la sécrétion de la <span class="fill">testostérone</span></td></tr>
+      <tr><th>FSH</th><td>protidique</td><td>Cellule à FSH</td><td>Cellule de Sertoli</td><td>Stimule la production de l'<span class="fill">ABP</span> et la sécrétion de l'<span class="fill">inhibine</span></td></tr>
+      <tr><th>Inhibine</th><td>protidique</td><td>Cellule de Sertoli</td><td>Cellule à FSH</td><td>RC- sur la sécrétion de FSH</td></tr>
+    </tbody></table></div>
+  <p style="color:var(--muted);font-size:.9rem;margin:0">Les mots sur fond vert sont ajoutés pour remplir les trous de la fiche. Ils sont cohérents avec le schéma de l'axe plus bas.</p>
+
+  <h4>Schéma de l'axe hypothalamo-hypophyso-testiculaire</h4>
+  <div class="seg" role="group" aria-label="Vue du schéma">
+    <button type="button" data-view="all" aria-pressed="true">Schéma complet</button>
+    <button type="button" data-view="exo" aria-pressed="false">Fonction exocrine</button>
+    <button type="button" data-view="endo" aria-pressed="false">Fonction endocrine</button>
+  </div>
+  <figure>
+  <div class="fig">
+  <svg id="axe" data-view="all" viewBox="0 0 840 570" role="img" aria-label="Axe hypothalamus, hypophyse antérieure, testicule avec rétrocontrôles négatifs">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahp" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahr" d="M0,0 L10,5 L0,10 z"/></marker>
+    </defs>
+    <!-- rétrocontrôles de la testostérone -->
+    <g class="n">
+      <path class="rc" d="M130,457 H40 V32 H338" marker-end="url(#ahr)"/>
+      <path class="rc" d="M40,138 H128" marker-end="url(#ahr)"/>
+      <text class="rct" x="62" y="24">RC-</text><text class="rct" x="62" y="130">RC-</text>
+    </g>
+    <rect class="bx" x="340" y="10" width="200" height="44"/><text class="t" x="440" y="38">Hypothalamus</text>
+    <path class="ln" d="M440,54 V108" marker-end="url(#ah)"/>
+    <rect class="hm" x="405" y="68" width="70" height="26"/><text class="ts" x="440" y="86">GnRH</text><text class="tl" x="492" y="86">+</text>
+    <rect class="bx" x="130" y="110" width="520" height="56"/>
+    <path class="ln" d="M250,110 V166 M530,110 V166"/>
+    <text class="ts" x="190" y="143">C à LH</text><text class="t" x="390" y="143">Hypophyse antérieure</text><text class="ts" x="590" y="143">C à FSH</text>
+    <path class="ln" d="M190,166 V318" marker-end="url(#ah)"/>
+    <rect class="hm" x="160" y="198" width="60" height="26"/><text class="ts" x="190" y="216">LH</text><text class="tl" x="204" y="284">+</text>
+    <path class="ln" d="M565,166 V250 H430 V318" marker-end="url(#ah)"/>
+    <rect class="hm" x="535" y="190" width="60" height="26"/><text class="ts" x="565" y="208">FSH</text><text class="tl" x="444" y="284">+</text>
+    <!-- testicule -->
+    <rect class="bx tb" x="70" y="290" width="740" height="130" fill="none" style="fill:none"/>
+    <text class="tl" x="80" y="410" style="font-weight:700;fill:var(--male)">Testicule</text>
+    <rect class="bx" x="90" y="320" width="200" height="68"/><text class="t" x="190" y="360">C de Leydig</text>
+    <rect class="bx" x="330" y="320" width="200" height="68"/><text class="t" x="430" y="360">C de Sertoli</text>
+    <rect class="bx e" x="640" y="320" width="150" height="68"/><text class="t e" x="715" y="360">C germinales</text>
+    <!-- inhibine -->
+    <path class="rc" d="M530,350 H615 V168" marker-end="url(#ahr)"/>
+    <rect class="hm" x="580" y="256" width="70" height="26"/><text class="ts" x="615" y="274">inhibine</text>
+    <text class="rct" x="640" y="196">RC-</text>
+    <!-- spz -->
+    <path class="ln e" d="M715,320 V262" marker-end="url(#ah)"/><text class="t e" x="715" y="252">spz</text>
+    <!-- testostérone et ABP -->
+    <path class="ln" d="M190,388 V438" marker-end="url(#ah)"/>
+    <rect class="hm" x="130" y="440" width="120" height="34"/><text class="ts" x="190" y="462">Testostérone</text>
+    <path class="ln e" d="M430,388 V438" marker-end="url(#ah)"/>
+    <rect class="abp e" x="380" y="440" width="100" height="34"/><text class="t e" x="430" y="463">ABP</text>
+    <!-- complexe -->
+    <g class="e">
+      <path class="ln" d="M190,474 V532 H298"/><path class="ln" d="M430,474 V512"/>
+      <rect class="cx" x="300" y="514" width="260" height="36"/><text class="ts" x="430" y="537">complexe ABP – Testostérone</text>
+      <path class="ln" d="M560,532 H715 V390" marker-end="url(#ah)"/>
+    </g>
+  </svg></div>
+  <figcaption>Schéma redessiné d'après la fiche. Boutons : la fonction exocrine met en avant la production de spz (ABP, complexe ABP-testostérone, cellules germinales), la fonction endocrine met en avant la sécrétion de testostérone et son rétrocontrôle. Sur la fiche, la fonction endocrine n'a pas d'ABP ni de cellules germinales ; la fonction exocrine n'a pas le RC- de la testostérone.</figcaption>
+  </figure>
+  <div class="shotrow"><figure class="shot"><a class="ph" href="img/fiche_axe_top.jpg" data-cap="Fiche : l’axe hypothalamo-hypophyso-testiculaire"><img src="img/fiche_axe_top.jpg" alt="Fiche : l’axe hypothalamo-hypophyso-testiculaire" loading="lazy" decoding="async"></a><figcaption>Fiche : l’axe hypothalamo-hypophyso-testiculaire</figcaption></figure><figure class="shot"><a class="ph" href="img/fiche_exo_endo.jpg" data-cap="Fiche : fonction exocrine et fonction endocrine"><img src="img/fiche_exo_endo.jpg" alt="Fiche : fonction exocrine et fonction endocrine" loading="lazy" decoding="async"></a><figcaption>Fiche : fonction exocrine et fonction endocrine</figcaption></figure></div><div class="grid2">
+    <div class="box"><h4>Légende de la fiche</h4>
+      <ul><li><b>+</b> : stimulation</li><li><b>–</b> : <span class="fill">inhibition (freinage)</span></li><li><b>RC-</b> : rétrocontrôle négatif</li><li>Testostérone ⇒ stimulation des CS</li></ul></div>
+    <div class="box"><h4>Fonctions du testicule</h4>
+      <ul><li><b>Exocrine</b> : LH et FSH → Leydig et Sertoli → testostérone, ABP, complexe ABP-T → cellules germinales → spz.</li>
+      <li><b>Endocrine</b> : testostérone dans le sang, avec RC- sur l'hypothalamus et les cellules à LH.</li></ul></div>
+  </div>
+
+  <h4>L'ABP et le complexe ABP-testostérone</h4><figure class="shot"><a class="ph" href="img/tb_axe_recept.jpg" data-cap="Tableau : axe avec récepteurs, ABP et complexe ABP-T"><img src="img/tb_axe_recept.jpg" alt="Tableau : axe avec récepteurs, ABP et complexe ABP-T" loading="lazy" decoding="async"></a><figcaption>Tableau : axe avec récepteurs, ABP et complexe ABP-T</figcaption></figure>
+  <div class="remark">⚠ ① L'ABP est une <span class="u" title="écrit « proleme de liaison »">protéine de liaison</span> qui n'agit pas dans le sang. Le tableau la dessine comme un camion qui transporte la testostérone : <b>complexe ABP-T</b>, qui va vers les cellules germinales.</div>
+  <div class="remark">Schéma du tableau : les hormones (en vert) sont dessinées avec leurs récepteurs sur les cellules cibles. Les <b>gonadostimulines = gonadotrophines</b> sont la LH et la FSH. La GnRH est une <b>neurohormone</b> (gonadolibérine). Dans le sang, la testostérone circule (« normal »). Des croix « X » marquent les récepteurs de la testostérone (hypothalamus, cellules à LH).</div>
+
+  <h4>Le taux de GnRH à l'échelle des heures</h4><figure class="shot"><a class="ph" href="img/tb_gnrh.jpg" data-cap="Tableau : le taux de GnRH, mode pulsatile"><img src="img/tb_gnrh.jpg" alt="Tableau : le taux de GnRH, mode pulsatile" loading="lazy" decoding="async"></a><figcaption>Tableau : le taux de GnRH, mode pulsatile</figcaption></figure>
+  <div class="grid2">
+    <figure>
+      <div class="fig narrow"><svg id="gnrh" viewBox="0 0 520 250" role="img" aria-label="Pics de GnRH toutes les 4 heures entre 1 et 5"></svg></div>
+      <figcaption>Tracé schématique d'après le tableau.</figcaption>
+    </figure>
+    <div class="box">
+      <p><b>Analyse : le taux de GnRH</b></p>
+      <ul>
+        <li>est variable</li>
+        <li>se présente sous forme de pics (pulses)</li>
+        <li>oscille entre 1 et 5 (varie, fluctue)</li>
+        <li>à raison de 1 pic / 4 h</li>
+        <li>mode de sécrétion : <b>pulsatile</b></li>
+      </ul>
+      <p style="margin-bottom:0">Insert en haut à droite du tableau : un profil de LH avec 4 pics (axe de 1 à 7), chaque pic annoté « LH », titré « mode pulsatile ».</p>
+    </div>
+  </div>
+
+  <h4>Mécanisme du rétrocontrôle via la testostérone</h4><div class="shotrow"><figure class="shot"><a class="ph" href="img/fiche_mecanisme.jpg" data-cap="Fiche : mécanisme du rétrocontrôle via la testostérone"><img src="img/fiche_mecanisme.jpg" alt="Fiche : mécanisme du rétrocontrôle via la testostérone" loading="lazy" decoding="async"></a><figcaption>Fiche : mécanisme du rétrocontrôle via la testostérone</figcaption></figure><figure class="shot"><a class="ph" href="img/tb_rc_mech.jpg" data-cap="Tableau : mécanisme du RC via la testostérone"><img src="img/tb_rc_mech.jpg" alt="Tableau : mécanisme du RC via la testostérone" loading="lazy" decoding="async"></a><figcaption>Tableau : mécanisme du RC via la testostérone</figcaption></figure></div>
+  <div class="grid2">
+    <div class="box"><h4>Si le taux de T dépasse les valeurs de référence</h4>
+      <ul class="chain">
+        <li class="head">RC-</li>
+        <li>sécrétion de GnRH ↓</li><li>sécrétion de LH ↓</li><li>taux de LH ↓ dans le sang</li>
+        <li>cellules de Leydig moins stimulées</li><li>T ↓ : normale</li>
+      </ul></div>
+    <div class="box"><h4>Si le taux de T est inférieur aux valeurs de référence</h4>
+      <ul class="chain">
+        <li class="head">levée du RC (levée de l'inhibition)</li>
+        <li>sécrétion de GnRH ↗</li><li>sécrétion de LH ↗</li><li>taux de LH ↗</li>
+        <li>cellules de Leydig plus stimulées</li><li>T ↗ : normale</li>
+      </ul></div>
+  </div>
+
+  <h4>Remarques du tableau sur le CHH et la testostérone</h4><div class="shotrow"><figure class="shot"><a class="ph" href="img/tb_voiture.jpg" data-cap="Tableau : CHH freiné, analogie de la voiture, exercice"><img src="img/tb_voiture.jpg" alt="Tableau : CHH freiné, analogie de la voiture, exercice" loading="lazy" decoding="async"></a><figcaption>Tableau : CHH freiné, analogie de la voiture, exercice</figcaption></figure><figure class="shot"><a class="ph" href="img/tb_rc_chh.jpg" data-cap="Tableau : contrôle et rétrocontrôle entre le CHH et les testicules"><img src="img/tb_rc_chh.jpg" alt="Tableau : contrôle et rétrocontrôle entre le CHH et les testicules" loading="lazy" decoding="async"></a><figcaption>Tableau : contrôle et rétrocontrôle entre le CHH et les testicules</figcaption></figure></div>
+  <div class="remark">Si la testostérone ↗↗ : le CHH sera freiné (neurone, cellule à LH) = RC-. Si la testostérone ↘ : le CHH est moins freiné = levée du RC- = levée de l'inhibition.</div>
+  <div class="remark">Analogie dessinée : une voiture « CHH » roule à 100 km/h, des « T » sont posés sur elle (frein T) ; sans eux, elle passe de 100 km/h à 70 km/h. Un petit graphique plat (« levée de l'inhibition ») accompagne le schéma.</div>
+  <div class="remark">Exercice au tableau : T ↘ avec trois possibilités : dysfonctionnement de l'hypothalamus (Ht), dysfonctionnement des cellules à LH, dysfonctionnement des cellules de Leydig. À droite : un graphique « LH ↗↗ » avec la consigne <b>« Expliquez ce résultat »</b> ; une chaîne note T ↘ puis LH ↗ (avec un mot en arabe, non lisible).</div>
+  <div class="add"><b>Réponse à « Expliquez ce résultat » (LH ↗↗).</b> Si les cellules de Leydig sont déficientes, la testostérone baisse. Le RC- exercé sur l'hypothalamus et les cellules à LH est levé (inhibition levée), donc la GnRH augmente et la LH augmente. Si le problème venait de l'hypothalamus ou des cellules à LH, la LH serait basse, pas élevée : la cause est donc le dysfonctionnement des cellules de Leydig.</div>
+  <div class="remark">Autre schéma du tableau : le CHH contrôle (c) les testicules, et le rétrocontrôle négatif (RC) revient du testicule vers le CHH.</div>
+
+</article>
+</section>
+
+<!-- ================= PARTIE FEMININE ================= -->
+<section class="part pf" id="feminin">
+<div class="part-head"><h2>Reproduction féminine</h2><span>Folliculogenèse, ovogenèse, cycle sexuel</span></div>
+
+<article class="topic" id="folliculogenese">
+  <h3>La folliculogenèse <small>évolution des follicules ovariens du stade primordial au stade mûr, au niveau du cortex ovarien</small></h3><figure class="shot"><a class="ph" href="img/fiche_folli.jpg" data-cap="Fiche : la folliculogenèse"><img src="img/fiche_folli.jpg" alt="Fiche : la folliculogenèse" loading="lazy" decoding="async"></a><figcaption>Fiche : la folliculogenèse</figcaption></figure>
+  <div class="tbl xwide"><table>
+    <thead><tr><th></th><th>F. primordial</th><th>F. primaire</th><th>F. secondaire</th><th>F. tertiaire (cavitaire)</th><th>F. mûr (de De Graaf)</th></tr></thead>
+    <tbody>
+      <tr><th>Éléments légendés</th>
+        <td>1 : cellule folliculaire aplatie</td>
+        <td>2 : cellule folliculaire cubique<br>(une couche entière)</td>
+        <td>3 : zone pellucide <span class="u" title="écriture peu lisible"></span><br>4 : granulosa<br>5 : <span class="u" title="écriture peu lisible">cellules non différenciées</span></td>
+        <td>6 : <span class="u" title="écriture peu lisible">…folliculaire</span><br>7 : thèque interne cellulaire<br>8 : thèque externe fibreuse<br>9 : antrum<br>10 : corona radiata<br>11 : granulosa</td>
+        <td>12 : 1<sup>er</sup> globule polaire</td></tr>
+      <tr><th>Ovocyte</th>
+        <td><span class="hl">X : ovocyte I bloqué en PI</span></td><td><span class="hl">X : ovocyte I bloqué en PI</span></td><td><span class="hl">X : ovocyte I bloqué en PI</span></td><td><span class="hl">X : ovocyte I bloqué en PI</span></td><td><span class="hl">Y : ovocyte II bloqué en MII</span></td></tr>
+      <tr><th>Moment</th>
+        <td>3 mois avant le début du cycle</td><td>2 mois avant le début du cycle</td><td>Un mois avant le début du cycle</td><td>Début du cycle ; deux jours avant l'ovulation</td><td>Quelques heures avant l'ovulation</td></tr>
+    </tbody></table></div>
+  <p style="color:var(--muted);font-size:.88rem;margin:0">Annotation sur les flèches entre les stades : « apparitions », avec les nombres 3, 1, 2 lus dans l'ordre de la photo.</p>
+
+  <figure class="shot"><a class="ph" href="img/fiche_folli_time.jpg" data-cap="Fiche : les cohortes dans le temps"><img src="img/fiche_folli_time.jpg" alt="Fiche : les cohortes dans le temps" loading="lazy" decoding="async"></a><figcaption>Fiche : les cohortes dans le temps</figcaption></figure><h4>Les cohortes dans le temps (3 cycles successifs)</h4>
+  <div class="tbl xwide"><table>
+    <thead><tr><th>Cycle</th><th>−3 mois</th><th>−2 mois</th><th>−1 mois</th><th>Début du cycle</th><th>2 j avant l'ovulation</th><th>Jour de l'ovulation</th><th>7 j après</th><th>14 j après</th></tr></thead>
+    <tbody>
+      <tr><th>Début du cycle 1</th><td>F.P</td><td>F.I</td><td>F.II</td><td>F.III</td><td>F. mûr</td><td>F. mûr rompu</td><td>Corps jaune développé</td><td>Corps jaune dégénéré</td></tr>
+      <tr><th>Début du cycle 2</th><td colspan="9" style="border-right:0">même enchaînement, décalé d'un mois : F.P (−3 mois), F.I (−2), F.II (−1), F.III au début du cycle 2</td></tr>
+      <tr><th>Début du cycle 3</th><td colspan="9" style="border-right:0">même enchaînement, décalé d'un mois de plus</td></tr>
+    </tbody></table></div>
+
+  <h4>Schéma du gamète féminin (ovocyte II à l'ovulation)</h4>
+  <div class="box"><ol style="margin:0;padding-left:1.3em">
+    <li>cellule folliculaire</li><li>matériel nucléaire (chromosomes en MII)</li><li>cytoplasme de l'ovocyte II</li>
+    <li>1<sup>er</sup> globule polaire</li><li>espace péri-ovocytaire</li><li>zone pellucide</li><li>granules corticaux</li></ol>
+    <p style="margin-bottom:0;color:var(--muted);font-size:.88rem">« 7X7 » est surligné à côté du titre du schéma. Les légendes sont lues à la main, de façon approximative.</p></div>
+
+  <h4>Le stock de follicules (réserve ovarienne)</h4><figure class="shot"><a class="ph" href="img/tb_reserve.jpg" data-cap="Tableau : stock de follicules et jours du cycle"><img src="img/tb_reserve.jpg" alt="Tableau : stock de follicules et jours du cycle" loading="lazy" decoding="async"></a><figcaption>Tableau : stock de follicules et jours du cycle</figcaption></figure>
+  <ol class="flow">
+    <li><b>Naissance</b>10<sup>6</sup> f primordiaux</li>
+    <li><b>Enfance</b>600 000 f primordiaux</li>
+    <li><b>Puberté</b>400 000 f primordiaux</li>
+  </ol>
+  <p style="margin:0">Entre chaque étape : <b>atrésie folliculaire</b>.</p>
+  <div class="box"><h4>Ce que contiennent les ovaires pendant un cycle (« si pas de fécondation »)</h4>
+    <ul>
+      <li><b>j1</b> : F III, f primordiaux / f II / f I</li>
+      <li><b>j12</b> (2 j avant l'ovulation) : 1 f mûr / II / I / primordiaux</li>
+      <li><b>j16</b> (2 j après l'ovulation) : CJ / II / I / primordiaux</li>
+      <li><b>j28</b> : C blanc, II / I / primordiaux</li>
+    </ul></div>
+
+</article>
+
+<article class="topic" id="ovogenese">
+  <h3>L'ovogenèse</h3><figure class="shot"><a class="ph" href="img/fiche_ovo.jpg" data-cap="Fiche : l’ovogenèse"><img src="img/fiche_ovo.jpg" alt="Fiche : l’ovogenèse" loading="lazy" decoding="async"></a><figcaption>Fiche : l’ovogenèse</figcaption></figure>
+  <div class="remark">Annotations en haut de la fiche : l'ovogenèse « se déroule en 3 phases » et donne « 3 cellules inégales » <span class="u" title="écriture peu lisible">(lecture partielle)</span> ; elle commence dans l'ovaire et se termine dans la trompe ; « (la) fécondation » est notée comme condition de la fin. Près de la multiplication : des durées « 3 mois… » et « …semaine » <span class="u" title="illisible"></span>.</div>
+  <div class="add"><b>Définition.</b> L'ovogenèse est la formation des gamètes féminins dans l'ovaire. Elle se déroule en 3 phases (multiplication, accroissement, maturation), commence dans l'ovaire pendant la vie fœtale et se termine dans la trompe, seulement s'il y a fécondation. Elle donne 3 cellules de tailles inégales : un gros ovule (ovotide) et 2 globules polaires minuscules.</div>
+  <figure><div class="fig"><svg viewBox="0 0 860 300" role="img" aria-label="De l'ovogonie à l'ovotide et aux globules polaires">
+    <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahp" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+    <rect class="bx" x="10" y="100" width="130" height="70"/><text class="t" x="75" y="130">Ovogonie</text><text class="ts" x="75" y="152">2n</text>
+    <path class="ln" d="M140,135 H200" marker-end="url(#ah2)"/><text class="ts" x="170" y="122">mitoses</text>
+    <rect class="bx" x="200" y="100" width="150" height="70"/><text class="t" x="275" y="127">Ovocyte I</text><text class="ts" x="275" y="147">2n dupliqués</text><text class="ts" x="275" y="163">bloqué en PI</text>
+    <path class="ln" d="M350,135 H420" marker-end="url(#ah2)"/><text class="ts" x="385" y="116">2 j avant</text><text class="ts" x="385" y="130" style="transform:translateY(0)">l'ovulation</text>
+    <rect class="bx" x="420" y="100" width="150" height="70"/><text class="t" x="495" y="127">Ovocyte II</text><text class="ts" x="495" y="147">n dupliqués</text><text class="ts" x="495" y="163">bloqué en M II</text>
+    <path class="ln" d="M495,100 V50" marker-end="url(#ah2)"/><rect class="hm" x="415" y="14" width="160" height="36"/><text class="ts" x="495" y="37">1er globule polaire</text>
+    <path class="ln" d="M570,135 H640" marker-end="url(#ah2)"/><text class="ts" x="605" y="116">fécondation</text>
+    <rect class="bx" x="640" y="100" width="130" height="70"/><text class="t" x="705" y="127">Ovotide</text><text class="ts" x="705" y="147">n simples</text>
+    <path class="ln" d="M705,100 V50" marker-end="url(#ah2)"/><rect class="hm" x="620" y="14" width="170" height="36"/><text class="ts" x="705" y="37">2ème globule polaire</text>
+    <text class="tl" x="10" y="230" style="font-weight:700">Ovaire (vie fœtale, enfance, puberté)</text><text class="tl" x="420" y="230" style="font-weight:700">Ovaire, puis trompe</text>
+    <path class="axis" d="M10,240 H410 M420,240 H850"/>
+  </svg></div><figcaption>Schéma résumé fait à partir de votre tableau.</figcaption></figure>
+  <div class="tbl xwide"><table>
+    <thead><tr><th>Étape</th><th>Multiplication</th><th>Accroissement</th><th>Maturation</th></tr></thead>
+    <tbody>
+      <tr><th>Phase</th><td>Vie fœtale (avant la naissance) · mitoses</td><td><b>Début d'accroissement</b> (vie fœtale)<br><b>Reprise de l'accroissement</b> (enfance)</td><td><b>Début de maturation</b> (vie fœtale)<br><b>Reprise de la maturation</b> (puberté → ménopause)<br><b>Fin de la maturation</b> (à l'ovulation, puis à la fécondation)</td></tr>
+      <tr><th>Cellule</th><td>Ovogonie (2n simples ou dupliqués)</td><td>Ovocyte I (2n dupliqués)</td><td>Début de la DR : ovocyte I bloqué en PI<br>Début de la DE : OII bloqué en M II + 1<sup>er</sup> GP<br>Ovotide + 2<sup>ème</sup> GP (s'il y a fécondation)</td></tr>
+      <tr><th>Blocage</th><td></td><td>Prophase I</td><td>Métaphase II</td></tr>
+      <tr><th>Lieu</th><td colspan="2">Ovaire fœtal (vie fœtale, avant la naissance) · ovaire adulte (de la puberté à la ménopause, hors grossesses, cycliquement)</td><td>Ovaire, puis trompe</td></tr>
+    </tbody></table></div>
+  <div class="grid2">
+    <div class="box"><h4>Repères du schéma</h4>
+      <ul>
+        <li>Chaque ovogonie devient un ovocyte I (début de la DR), bloqué en prophase I : 10<sup>6</sup> à la naissance.</li>
+        <li><b>2 j avant l'ovulation</b> : reprise de la DR (ovocyte I « mûr »).</li>
+        <li><b>Quelques heures avant l'ovulation</b> : début de la DE, premier globule polaire (« 1<sup>er</sup> GP »), ovocyte II bloqué en métaphase II.</li>
+        <li><b>Ovulation</b> : ovocyte II + 1<sup>er</sup> GP.</li>
+        <li><b>S'il y a fécondation</b> : ovotide + 2<sup>ème</sup> GP, dans la trompe.</li>
+      </ul></div>
+    <div class="box"><h4>Légende des couleurs</h4>
+      <ul><li>bleu : 2n simples ou dupliqués</li><li>rose : 2n dupliqués</li><li>vert : n dupliqués</li><li>orange : n simples</li><li>gris : n simples</li></ul></div>
+  </div>
+
+</article>
+
+<article class="topic" id="cycle">
+  <h3>Le cycle sexuel <small>cycle ovarien, hormones ovariennes, cycle utérin</small></h3>
+  <div class="remark">Annotations manuscrites en haut : « phase folliculaire » (accolade au-dessus des deux premières phases), « j15 » et « 14J » <span class="u" title="lecture partielle"></span>.</div>
+
+  <h4>Cycle ovarien : modifications structurales</h4><figure class="shot"><a class="ph" href="img/fiche_cycle_ov.jpg" data-cap="Fiche : cycle ovarien"><img src="img/fiche_cycle_ov.jpg" alt="Fiche : cycle ovarien" loading="lazy" decoding="async"></a><figcaption>Fiche : cycle ovarien</figcaption></figure>
+  <div class="tbl wide"><table>
+    <thead><tr><th>Phase folliculaire</th><th>Phase ovulatoire</th><th>Phase lutéale</th></tr></thead>
+    <tbody><tr>
+      <td>Développement des <b>F III</b>, dont 1 seul devient <b>1 F mûr</b>, suite à l'<b>atrésie folliculaire</b> et ceci <b>2 j</b> avant l'ovulation.<br><small>Schéma : F III, puis F mûr.</small></td>
+      <td>Rupture du follicule mûr et <b>expulsion</b> du gamète féminin accompagné du liquide folliculaire.</td>
+      <td>• <b>Formation</b> et développement d'un <b>corps jaune</b> pendant 7 j à partir d'un follicule <b>rompu</b> (jusqu'à max à j21).<br>• <b>Dégénérescence</b> du corps jaune et apparition du <b>corps blanc</b> à la fin du cycle (si pas de fécondation).</td>
+    </tr></tbody></table></div>
+
+  <h4>Hormones ovariennes (fiche)</h4><figure class="shot"><a class="ph" href="img/fiche_cycle_horm.jpg" data-cap="Fiche : hormones ovariennes"><img src="img/fiche_cycle_horm.jpg" alt="Fiche : hormones ovariennes" loading="lazy" decoding="async"></a><figcaption>Fiche : hormones ovariennes</figcaption></figure>
+  <div class="grid2">
+    <div class="box"><h4>Œstrogènes</h4>
+      <p>Sécrétés par les <b>cellules de la thèque interne et de la granulosa</b> (F III, F mûr). Courbe : axe jusqu'à 280 pg/mL.</p></div>
+    <div class="box"><h4>Progestérone</h4>
+      <p>Sécrétée par les <b>cellules lutéales et thécales</b> (corps jaune). Courbe : axe jusqu'à 12 ng/mL. Le corps jaune sécrète aussi des œstrogènes.</p></div>
+  </div>
+  <figure>
+    <div class="fig"><svg id="horm" viewBox="0 0 780 340" role="img" aria-label="Courbes schématiques des œstrogènes et de la progestérone sur 28 jours"></svg></div>
+    <figcaption>Tracé schématique d'après la fiche et le tableau (pas à l'échelle).</figcaption>
+  </figure>
+
+  <h4>Cycle utérin : phases et déterminisme</h4><figure class="shot"><a class="ph" href="img/fiche_cycle_ut.jpg" data-cap="Fiche : cycle utérin"><img src="img/fiche_cycle_ut.jpg" alt="Fiche : cycle utérin" loading="lazy" decoding="async"></a><figcaption>Fiche : cycle utérin</figcaption></figure>
+  <div class="tbl xwide"><table>
+    <thead><tr><th></th><th>Phase menstruelle</th><th>Phase post-menstruelle « proliférative »</th><th>Phase pré-menstruelle « sécrétoire »</th></tr></thead>
+    <tbody>
+      <tr><th>Déterminisme</th><td>Chute des taux d'hormones ovariennes</td><td>↗ des taux d'œstradiol</td><td>↗ des taux de progestérone</td></tr>
+      <tr><th>Modifications structurales</th>
+        <td>Destruction de la partie superficielle de l'endomètre, ce qui se manifeste par un écoulement de sang.</td>
+        <td>• Épaississement de l'endomètre<br>• Développement des vaisseaux sanguins (vascularisation, prolifération) <span class="u" title="écriture peu lisible"></span><br>• Formation des glandes en tubes droits et peu profonds<br>• <b>Sensibilisation</b> : formation des récepteurs spécifiques pour la progestérone</td>
+        <td>• Épaississement maximal de l'endomètre : de 3 à 7 mm<br>• Spiralisation des vaisseaux sanguins<br>• Les glandes en tubes deviennent sinueuses et profondes, donnant à l'endomètre l'aspect de la dentelle<br>• En plus, les glandes deviennent sécrétrices de mucus riche en glycogène</td></tr>
+    </tbody></table></div>
+  <p style="margin:0;color:var(--muted);font-size:.88rem">Sur la fiche, un trait pointillé marque « ovulation » entre les phases post-menstruelle et pré-menstruelle. Le schéma relie les œstrogènes à la phase proliférative et la progestérone (avec les œstrogènes) à la phase sécrétoire.</p>
+
+</article>
+
+<article class="topic" id="hormones-f">
+  <h3>Les hormones ovariennes <small>cours au tableau</small></h3><figure class="shot"><a class="ph" href="img/tb_oestro.jpg" data-cap="Tableau : œstrogènes et progestérone"><img src="img/tb_oestro.jpg" alt="Tableau : œstrogènes et progestérone" loading="lazy" decoding="async"></a><figcaption>Tableau : œstrogènes et progestérone</figcaption></figure>
+  <div class="grid2">
+    <div class="box"><h4>Les œstrogènes (l'œstradiol)</h4>
+      <ul>
+        <li>Nature <b>lipidique</b></li>
+        <li>Présents <b>durant tout le cycle</b></li>
+        <li>Réalisent <b>2 pics</b> :<br>1<sup>er</sup> pic <b>important</b> 2 j avant l'ovulation<br>2<sup>ème</sup> pic <b>moins important</b> 7 j après l'ovulation</li>
+        <li><b>Cyclique</b> (le tableau dessine des pics répétés)</li>
+        <li>F III : cellules de la thèque interne et cellules de la granulosa → œstrogènes (F mûr jusqu'au pic « H1 »)</li>
+      </ul></div>
+    <div class="box"><h4>La progestérone</h4>
+      <ul>
+        <li>Nature <b>lipidique</b> (accolade avec œstrogènes et progestérone)</li>
+        <li>Présente <b>uniquement au cours de la phase lutéale</b></li>
+        <li><b>1 seul pic</b>, 7 j après l'ovulation</li>
+        <li><b>Cyclique</b></li>
+        <li>Cellules lutéales (« lutéinique ») et cellules thécales → corps jaune (CJ)</li>
+      </ul></div>
+  </div>
+  <div class="remark">Cloud au tableau : « Les structures ovariennes » : <b>follicules</b> et <b>« CJ »</b>. Sur le graphique : « début de l'ovulation » (repère vertical) et « −7 » <span class="u" title="annotation peu claire"></span> avant le pic de progestérone. Le tableau note les hormones « H1 » (œstrogènes) et la progestérone.</div>
+
+</article>
+
+<article class="topic" id="cycles-assoc">
+  <h3>Les autres cycles <small>myomètre, glaire cervicale, cycle thermique</small></h3><figure class="shot"><a class="ph" href="img/tb_myo.jpg" data-cap="Tableau : myomètre, glaire cervicale, cycle thermique, axe"><img src="img/tb_myo.jpg" alt="Tableau : myomètre, glaire cervicale, cycle thermique, axe" loading="lazy" decoding="async"></a><figcaption>Tableau : myomètre, glaire cervicale, cycle thermique, axe</figcaption></figure>
+  <div class="grid2">
+    <div class="box"><h4>Cycle du myomètre</h4>
+      <ul><li>Contractions <b>rythmiques</b> (œstrogènes)</li><li><b>Silence utérin</b> (progestérone)</li></ul></div>
+    <div class="box"><h4>Cycle thermique</h4>
+      <p>La température s'élève de <b>0,5 °C</b> le jour de l'ovulation.</p></div>
+  </div>
+  <h4>Cycle de la glaire cervicale</h4>
+  <p style="margin:0">Le mucus sécrété au niveau du col de l'utérus est appelé <b>la glaire cervicale</b>. L'œstradiol à forte dose agit autour de l'ovulation.</p>
+  <div class="bar" style="flex-wrap:wrap">
+    <div style="flex:1 1 150px;background:var(--soft)"><b>j1 → j12</b>glaire dense, pH acide, maillage serré</div>
+    <div style="flex:1 1 150px;background:var(--mark)"><b>j12 → j16</b>glaire filante, pH alcalin, maillage lâche<br><small>(œstradiol à forte dose)</small></div>
+    <div style="flex:1 1 150px;background:var(--soft)"><b>j16 → j28</b>glaire dense</div>
+  </div>
+  <h4>L'axe hormonal du cycle</h4>
+  <ol class="flow">
+    <li><b>Hypothalamus</b></li>
+    <li><b>Hypophyse</b><small>sécrète FSH et LH</small></li>
+    <li><b>Ovaire</b><small>sécrète œstrogènes et progestérone</small></li>
+    <li><b>Utérus</b></li>
+  </ol>
+  <p style="margin:0;color:var(--muted);font-size:.88rem">Au tableau : Ht →(GnRH)→ Hyp →(FSH, LH)→ ovaire →(œstr., P)→ utérus. Chaque organe est précédé d'un petit « C ».</p>
+
+</article>
+
+<article class="topic" id="endometre">
+  <h3>Le cycle de l'endomètre <small>le déterminisme = la cause hormonale</small></h3><figure class="shot"><a class="ph" href="img/tb_endo.jpg" data-cap="Tableau : cycle de l’endomètre"><img src="img/tb_endo.jpg" alt="Tableau : cycle de l’endomètre" loading="lazy" decoding="async"></a><figcaption>Tableau : cycle de l’endomètre</figcaption></figure>
+  <div class="bar" style="flex-wrap:wrap">
+    <div style="flex:1 1 200px;background:var(--soft)"><b>Phase menstruelle</b>1 → 5 j<br>Cause : chute des hormones ovariennes</div>
+    <div style="flex:1 1 200px;background:var(--mark)"><b>Phase post-menstruelle « proliférative »</b>j6 → j14<br>Cause : œstradiol</div>
+    <div style="flex:1 1 200px;background:var(--soft)"><b>Phase pré-menstruelle « sécrétoire »</b>j15 → j28<br>Cause : œstrogènes et progestérone</div>
+  </div>
+  <div class="grid2">
+    <div class="box"><h4>Phase menstruelle (1 → 5 j)</h4>
+      <ul><li>destruction partielle de l'endomètre</li><li>écoulement sanguin</li><li>rejet des débris</li></ul>
+      <p style="color:var(--muted);font-size:.88rem;margin:0">Un mot souligné au bas de la colonne : <span class="u" title="lecture incertaine">« Claire »</span>.</p></div>
+    <div class="box"><h4>Phase proliférative (j6 → j14)</h4>
+      <ul><li>épaississement de l'endomètre : 1 → 3 mm</li><li>prolifération des vaisseaux sanguins</li><li>apparition des glandes en tubes droits</li></ul></div>
+    <div class="box"><h4>Phase sécrétoire (j15 → j28)</h4>
+      <ul><li>épaississement maximal</li><li>spiralisation des vaisseaux sanguins</li><li>les glandes deviennent sinueuses (tortueuses), profondes, sécrétrices d'un mucus riche en glycogène</li><li>l'endomètre prend l'aspect de la dentelle</li></ul></div>
+  </div>
+  <p style="margin:0;color:var(--muted);font-size:.88rem">Le tableau entoure j14 (fin de la phase proliférative) et j15 (début de la phase sécrétoire) et dessine des cœurs à côté de la phase pré-menstruelle. Les mots « œstr. et prog. » désignent l'origine hormonale de cette dernière.</p>
+
+</article>
+
+<article class="topic" id="calendrier">
+  <h3>Le calendrier des follicules <small>de janvier à la fin d'avril</small></h3>
+  <p>Chaque étape perd des follicules par <b>atrésie</b>.</p><figure class="shot"><a class="ph" href="img/tb_calendrier.jpg" data-cap="Tableau : calendrier de janvier à avril"><img src="img/tb_calendrier.jpg" alt="Tableau : calendrier de janvier à avril" loading="lazy" decoding="async"></a><figcaption>Tableau : calendrier de janvier à avril</figcaption></figure>
+  <div class="tbl wide"><table>
+    <thead><tr><th>Date</th><th>Follicules</th><th>Ce qui se passe</th></tr></thead>
+    <tbody>
+      <tr><th>Janvier</th><td>50 f primordiaux</td><td>atrésie</td></tr>
+      <tr><th>Février</th><td>30 f I</td><td>atrésie</td></tr>
+      <tr><th>Mars</th><td>20 f II</td><td>atrésie</td></tr>
+      <tr><th>1 avril</th><td>10 f III</td><td>début du cycle 1 ; atrésie</td></tr>
+      <tr><th>12 avril</th><td>1 f mûr</td><td></td></tr>
+      <tr><th>14 avril</th><td>f mûr → f mûr rompu</td><td>ovulation → f rompu → CJ ; les hormones (du CJ) épaississent l'endomètre</td></tr>
+      <tr><th>21 avril (+7 j)</th><td>CJ énorme</td><td></td></tr>
+      <tr><th>28 avril</th><td>CJ dégénère → CB</td><td>les hormones chutent → destruction de l'endomètre</td></tr>
+      <tr><th>29 avril</th><td>10 F III · 20 F II · 30 F I</td><td>début du cycle II ; menstruation</td></tr>
+    </tbody></table></div>
+  <div class="remark">Notes en vert au milieu du tableau : « 50 f prim · 30 F I · 20 F II », « 50 F pr · 30 F I », « 50 f prim » ; à droite (28–29 avril) : 10 F III, 20 F II, 30 F I. Le tableau écrit aussi « début du cycle I » au-dessus de 1 avril.</div>
+
+</article>
+</section>
+
+<section class="part" id="glossaire">
+  <div class="part-head" style="--accent:var(--ink)"><h2>Abréviations des fiches</h2><span>telles qu'elles sont écrites ; seules celles qui se déduisent des légendes sont expliquées</span></div>
+  <div class="tbl" style="margin-top:14px"><table>
+    <tbody>
+      <tr><th>TS · Ti</th><td>structures du testicule : tubes séminifères · tissu interstitiel (légendes 3, 7 et 8)</td></tr>
+      <tr><th>CS · CSI · CSII · CSP · CSS</th><td>caractères sexuels : CSP primaires, CSS secondaires ; CSI et CSII notés sur la fiche <span class="fill">ajouté</span></td></tr>
+      <tr><th>spz</th><td>spermatozoïdes</td></tr>
+      <tr><th>T · TTT</th><td>testostérone (notée T ou TTT à la main)</td></tr>
+      <tr><th>CHH</th><td>complexe hypothalamo-hypophysaire</td></tr>
+      <tr><th>RC · RC-</th><td>rétrocontrôle · rétrocontrôle négatif</td></tr>
+      <tr><th>ABP · ABP-T</th><td>l'ABP et son complexe avec la testostérone</td></tr>
+      <tr><th>2ms · 2md · ms · md</th><td>2n chrs simples · 2n chrs dupliqués · n chrs simples · n chrs dupliqués</td></tr>
+      <tr><th>DR · DE</th><td>division réductionnelle (méiose I) · division équationnelle (méiose II) <span class="fill">ajouté</span></td></tr>
+      <tr><th>PI · MII · GP</th><td>prophase I · métaphase II · globule polaire <span class="fill">ajouté</span></td></tr>
+      <tr><th>F.P · F.I · F.II · F.III</th><td>follicule primordial, primaire, secondaire, tertiaire</td></tr>
+      <tr><th>CJ · CB</th><td>corps jaune · corps blanc</td></tr>
+    </tbody></table></div>
+</section>
+</main>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Photo agrandie"><div class="bar2"><span id="lbcap"></span><button type="button" id="lbx">Fermer</button></div><img id="lbimg" alt=""></div>
+
+<footer>Page construite à partir des photos de vos fiches et du tableau. Les lectures incertaines sont signalées, les trous de la fiche sont laissés vides.</footer>
+</div>
+
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  function el(n,a,txt){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+  function smooth(p){var d='M'+p[0][0]+','+p[0][1];for(var i=0;i<p.length-1;i++){var p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;
+    d+=' C'+(p1[0]+(p2[0]-p0[0])/6)+','+(p1[1]+(p2[1]-p0[1])/6)+' '+(p2[0]-(p3[0]-p1[0])/6)+','+(p2[1]-(p3[1]-p1[1])/6)+' '+p2[0]+','+p2[1];}return d}
+
+  /* GnRH pulsatile */
+  var g=document.getElementById('gnrh');
+  if(g){
+    var x0=60,x1=500,yb=200,yt=30; var y=function(v){return yb-(v-1)/4*(yb-yt)};
+    g.appendChild(el('line',{x1:x0,y1:yt,x2:x0,y2:yb,class:'axis'}));g.appendChild(el('line',{x1:x0,y1:yb,x2:x1,y2:yb,class:'axis'}));
+    g.appendChild(el('line',{x1:x0,y1:y(5),x2:x1,y2:y(5),class:'grid','stroke-dasharray':'4 4'}));
+    g.appendChild(el('text',{x:x0-8,y:y(1)+4,'text-anchor':'end',class:'tl'},'1'));g.appendChild(el('text',{x:x0-8,y:y(5)+4,'text-anchor':'end',class:'tl'},'5'));
+    g.appendChild(el('text',{x:x0,y:20,class:'tl'},'taux de GnRH'));g.appendChild(el('text',{x:x1,y:yb+36,'text-anchor':'end',class:'tl'},'heures'));
+    var px=function(h){return x0+h*(x1-x0)/14};
+    var pts=[[x0,y(1)],[px(3),y(1)],[px(3.6),y(2)],[px(4),y(5)],[px(4.5),y(2)],[px(5.2),y(1)],[px(7),y(1)],[px(7.6),y(2)],[px(8),y(5)],[px(8.5),y(2)],[px(9.2),y(1)],[px(11),y(1)],[px(11.6),y(2)],[px(12),y(5)],[px(12.5),y(2)],[px(13.2),y(1)],[x1,y(1)]];
+    g.appendChild(el('path',{d:smooth(pts),fill:'none',stroke:'var(--male)','stroke-width':2.4}));
+    [4,8,12].forEach(function(h){g.appendChild(el('line',{x1:px(h),y1:yb,x2:px(h),y2:yb+6,class:'axis'}));g.appendChild(el('text',{x:px(h),y:yb+22,'text-anchor':'middle',class:'tl'},String(h)))});
+  }
+
+  /* Hormones ovariennes */
+  var h=document.getElementById('horm');
+  if(h){
+    var X0=70,X1=740,YB=260,YT=30; var dx=function(d){return X0+d*(X1-X0)/28}, vy=function(v){return YB-v*(YB-YT)};
+    var bands=[[0,14,'phase folliculaire','var(--fem-soft)'],[14,14.01,'',''],[14,28,'phase lutéale','var(--male-soft)']];
+    h.appendChild(el('rect',{x:dx(0),y:YT-10,width:dx(14)-dx(0),height:YB-YT+10,fill:'var(--fem-soft)',opacity:.55}));
+    h.appendChild(el('rect',{x:dx(14),y:YT-10,width:dx(28)-dx(14),height:YB-YT+10,fill:'var(--male-soft)',opacity:.55}));
+    h.appendChild(el('line',{x1:X0,y1:YT-10,x2:X0,y2:YB,class:'axis'}));h.appendChild(el('line',{x1:X0,y1:YB,x2:X1,y2:YB,class:'axis'}));
+    h.appendChild(el('line',{x1:dx(14),y1:YT-10,x2:dx(14),y2:YB,class:'grid','stroke-dasharray':'4 4'}));
+    var oe=[[0,.07],[6,.09],[9,.18],[11,.5],[12.5,.97],[14,.4],[16,.28],[18,.4],[21,.52],[24,.34],[28,.05]].map(function(p){return [dx(p[0]),vy(p[1])]});
+    var pg=[[0,.02],[13,.02],[15,.08],[17,.36],[19,.66],[21,.86],[24,.6],[26,.3],[28,.04]].map(function(p){return [dx(p[0]),vy(p[1])]});
+    h.appendChild(el('path',{d:smooth(oe),fill:'none',stroke:'var(--fem)','stroke-width':2.6}));
+    h.appendChild(el('path',{d:smooth(pg),fill:'none',stroke:'var(--ink)','stroke-width':2.6}));
+    [0,14,28].forEach(function(d){h.appendChild(el('line',{x1:dx(d),y1:YB,x2:dx(d),y2:YB+6,class:'axis'}));h.appendChild(el('text',{x:dx(d),y:YB+22,'text-anchor':'middle',class:'tl'},d+(d?'e jour':''))) });
+    h.appendChild(el('text',{x:dx(7),y:YB+44,'text-anchor':'middle',class:'tl'},'phase folliculaire'));
+    h.appendChild(el('text',{x:dx(14),y:YB+44,'text-anchor':'middle',class:'tl'},'ovulation'));
+    h.appendChild(el('text',{x:dx(21),y:YB+44,'text-anchor':'middle',class:'tl'},'phase lutéale'));
+    h.appendChild(el('text',{x:X0+8,y:YT+2,class:'tl',style:'fill:var(--fem);font-weight:700'},'œstrogènes (max 280 pg/mL)'));
+    h.appendChild(el('text',{x:dx(17.5),y:vy(.98),class:'tl',style:'font-weight:700'},'progestérone (max 12 ng/mL)'));
+    h.appendChild(el('text',{x:dx(12.5)-8,y:vy(.97)+4,'text-anchor':'end',class:'tl'},'pic 2 j avant l’ovulation'));
+    h.appendChild(el('text',{x:dx(21)+10,y:vy(.52)+18,class:'tl',style:'fill:var(--fem)'},'2e pic, 7 j après'));
+  }
+
+  /* Vues du schéma de l'axe */
+  var svg=document.getElementById('axe');
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click',function(){
+      svg.setAttribute('data-view',b.getAttribute('data-view'));
+      document.querySelectorAll('.seg button').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')});
+    });
+  });
+
+  /* Recherche */
+  function norm(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
+  var q=document.getElementById('q'),count=document.getElementById('count');
+  var topics=[].slice.call(document.querySelectorAll('.topic'));
+  var texts=topics.map(function(t){return norm(t.textContent)});
+  function run(){
+    var v=norm(q.value.trim()),n=0;
+    topics.forEach(function(t,i){var ok=!v||texts[i].indexOf(v)>-1;t.hidden=!ok;if(ok&&v)n++});
+    document.querySelectorAll('.part').forEach(function(p){
+      var any=p.querySelectorAll('.topic:not([hidden])').length>0||!p.querySelector('.topic');
+      p.hidden=!any;
+    });
+    count.textContent=v?(n+(n>1?' sections trouvées':' section trouvée')):'';
+  }
+  q.addEventListener('input',run);
+
+  /* Outils d'étude */
+  function sget(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function sset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var tb=document.getElementById('testbtn');
+  tb.addEventListener('click',function(){var on=!document.body.classList.contains('test');document.body.classList.toggle('test',on);tb.setAttribute('aria-pressed',on?'true':'false');
+    if(!on)document.querySelectorAll('.fill.show').forEach(function(f){f.classList.remove('show')})});
+  document.addEventListener('click',function(e){var f=e.target.closest&&e.target.closest('.fill');if(f&&document.body.classList.contains('test'))f.classList.toggle('show')});
+  var fs=parseFloat(sget('fs')||'1');function setfs(v){fs=Math.max(.85,Math.min(1.5,v));document.documentElement.style.fontSize=(fs*100)+'%';sset('fs',String(fs))}setfs(fs);
+  document.getElementById('fsm').addEventListener('click',function(){setfs(fs-.1)});
+  document.getElementById('fsp').addEventListener('click',function(){setfs(fs+.1)});
+  var pg=document.getElementById('prog'),pt=document.getElementById('progtxt');
+  function upd(){var all=document.querySelectorAll('.done input'),n=0;all.forEach(function(c){if(c.checked)n++});
+    pg.max=all.length||1;pg.value=n;pt.textContent=n+' sur '+all.length+(n>1?' chapitres révisés':' chapitre révisé')}
+  topics.forEach(function(t){var h=t.querySelector('h3');if(!h||!t.id)return;
+    var l=document.createElement('label');l.className='done';var c=document.createElement('input');c.type='checkbox';c.id='done-'+t.id;
+    c.checked=sget('rev:'+t.id)==='1';c.addEventListener('change',function(){sset('rev:'+t.id,c.checked?'1':'0');upd()});
+    l.appendChild(c);l.appendChild(document.createTextNode('Révisé'));h.appendChild(l)});
+  upd();
+
+  /* Photos agrandies */
+  var lb=document.getElementById('lb'),lbi=document.getElementById('lbimg'),lbc=document.getElementById('lbcap');
+  function openLb(a){lbi.src=a.getAttribute('href');lbi.alt=a.getAttribute('data-cap')||'';lbc.textContent=(a.getAttribute('data-cap')||'')+' · toucher la photo pour zoomer';lb.classList.remove('zoom');lb.classList.add('on');lb.scrollTop=0;lb.scrollLeft=0}
+  function closeLb(){lb.classList.remove('on','zoom')}
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.ph');if(a){e.preventDefault();openLb(a)}});
+  lbi.addEventListener('click',function(){lb.classList.toggle('zoom')});
+  document.getElementById('lbx').addEventListener('click',closeLb);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLb()});
+})();
+</script>
+
+</body></html>
